@@ -31,7 +31,9 @@ public abstract class BaseTest {
         });
 
         driver = DriverFactory.createDriver();
-        driver.manage().window().setSize(new Dimension(1280, 720));
+        if (System.getenv("SELENIUM_DEBUGGER_ADDRESS") == null) {
+            driver.manage().window().setSize(new Dimension(1280, 720));
+        }
     }
 
     @AfterEach

@@ -1,6 +1,7 @@
 package cookieclicker.components;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -29,13 +30,14 @@ public class CookieAreaComponent extends BaseComponent {
     }
 
     public void cookieData() {
-        WebElement cookieNumber = driver.findElement(By.id("cookies"));
+        List<WebElement> cookieElements = driver.findElements(By.id("cookies"));
+        if (cookieElements.isEmpty()) return;
 
-        String cookies = extract(cookiesPattern, cookieNumber.getText());
-        String perSecond = extract(perSecondPattern, cookieNumber.getText());
+        String text = cookieElements.getFirst().getText();
+        String cookies = extract(cookiesPattern, text);
+        String perSecond = extract(perSecondPattern, text);
 
-        System.out.println("Ciastka: " + cookies);
-        System.out.println("Na sekundę: " + perSecond);
+        System.out.println("Ciastka: " + cookies + " | Na sekundę: " + perSecond);
     }
 
     private static String extract(Pattern pattern, String text) {
@@ -52,11 +54,11 @@ public class CookieAreaComponent extends BaseComponent {
                 waitUntilReady();
             }
             bigCookieBtn.click();
-            cookieData();
-
         } catch (StaleElementReferenceException e) {
             waitUntilReady();
             bigCookieBtn.click();
+        } catch (ElementClickInterceptedException ignored) {
+            // Chwilowy overlay/popup zostanie zamknięty przy kolejnym sprawdzeniu okresowym
         }
     }
 

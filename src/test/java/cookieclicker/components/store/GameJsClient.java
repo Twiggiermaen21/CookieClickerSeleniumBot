@@ -23,13 +23,13 @@ public class GameJsClient {
 
     public double getProductPaybackTime(int index) {
         if (index < 0) return Double.MAX_VALUE;
-        Double payback = (Double) js.executeScript(
+        Object result = js.executeScript(
                 "var obj = Game.ObjectsById[arguments[0]];" +
                         "if (!obj) return Number.MAX_VALUE;" +
                         "var cps = obj.storedCps * Game.globalCpsMult;" +
                         "return cps > 0 ? (obj.price / cps) : obj.price;",
                 index
         );
-        return payback != null ? payback : Double.MAX_VALUE;
+        return result instanceof Number num ? num.doubleValue() : Double.MAX_VALUE;
     }
 }

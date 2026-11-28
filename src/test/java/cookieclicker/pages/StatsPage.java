@@ -55,7 +55,11 @@ public class StatsPage {
             String key = parts[0].trim();
             String value = parts.length > 1 ? parts[1].trim() : "";
 
-            html.append("<tr><td><b>").append(key).append("</b></td><td>").append(value).append("</td></tr>");
+            html.append("<tr><td><b>")
+                    .append(escapeHtml(key))
+                    .append("</b></td><td>")
+                    .append(escapeHtml(value))
+                    .append("</td></tr>");
         }
         html.append("</table>");
 
@@ -70,7 +74,16 @@ public class StatsPage {
     // Wygodna metoda 3-w-1 do wywołania w teście
     public void reportStats(String stage) {
         openStatsPage();
-        attachStatsToAllure(stage);
-        closeStatsPage();
+        try {
+            attachStatsToAllure(stage);
+        } finally {
+            closeStatsPage();
+        }
+    }
+
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
     }
 }

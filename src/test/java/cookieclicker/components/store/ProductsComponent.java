@@ -3,6 +3,7 @@ package cookieclicker.components.store;
 import cookieclicker.components.BaseComponent;
 import io.qameta.allure.Allure;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -22,12 +23,15 @@ public class ProductsComponent extends BaseComponent {
     }
 
     public void buyBestAvailable() {
-        while (true) {
+        int maxPurchases = 50;
+        for (int attempt = 0; attempt < maxPurchases; attempt++) {
             List<WebElement> enabledProducts = driver.findElements(ENABLED_PRODUCTS);
             if (enabledProducts.isEmpty()) break;
 
             Optional<WebElement> bestProduct = enabledProducts.stream()
+                    .filter(p -> getProductIndex(p) >= 0)
                     .min(Comparator.comparingDouble(p -> gameJs.getProductPaybackTime(getProductIndex(p))));
+            if (bestProduct.isEmpty()) break;
 
             try {
                 WebElement product = bestProduct.get();
@@ -40,6 +44,8 @@ public class ProductsComponent extends BaseComponent {
                 String owned = getProductOwned(index);
                 logPurchase("Kupiono produkt: " + productName + " (lvl: " + owned + ")");
             } catch (StaleElementReferenceException ignored) {
+            } catch (ElementClickInterceptedException e) {
+                break;
             }
         }
     }

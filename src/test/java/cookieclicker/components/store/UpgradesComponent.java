@@ -3,6 +3,7 @@ package cookieclicker.components.store;
 import cookieclicker.components.BaseComponent;
 import io.qameta.allure.Allure;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -19,7 +20,8 @@ public class UpgradesComponent extends BaseComponent {
     }
 
     public void buyAllAvailable() {
-        while (true) {
+        int maxPurchases = 50;
+        for (int attempt = 0; attempt < maxPurchases; attempt++) {
             List<WebElement> enabled = driver.findElements(ENABLED_UPGRADES);
             if (enabled.isEmpty()) break;
 
@@ -32,6 +34,8 @@ public class UpgradesComponent extends BaseComponent {
 
                 logPurchase("Kupiono ulepszenie: " + upgradeName);
             } catch (StaleElementReferenceException ignored) {
+            } catch (ElementClickInterceptedException e) {
+                break;
             }
         }
     }

@@ -44,11 +44,14 @@ public class GamePage {
 
     @Step("Start game in Polish language")
     public void startGameInPolish() {
-        overlays.acceptInitialConsentIfPresent();
+        overlays.acceptInitialConsentIfPresent(Duration.ofSeconds(3));
         selectPolishLanguageIfAvailable();
 
-        waitForAntiBotAndGameLoad(Duration.ofSeconds(30));
+        waitForAntiBotAndGameLoad(Duration.ofSeconds(60));
 
+        // FundingChoices / baner RODO potrafi pojawić się dopiero po załadowaniu gry
+        overlays.acceptInitialConsentIfPresent(Duration.ofSeconds(5));
+        selectPolishLanguageIfAvailable();
         overlays.closeBottomCookieBanner();
     }
 

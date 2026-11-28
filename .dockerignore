@@ -1,0 +1,9 @@
+.git/
+.idea/
+.allure/
+target/
+allure-results/
+allure-report/
+chromedriver.exe
+chromedriver.log
+*.iml

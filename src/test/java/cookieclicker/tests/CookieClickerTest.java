@@ -25,15 +25,32 @@ class CookieClickerTest extends BaseTest {
         game.open();
         game.startGameInPolish();
 
-        Thread.sleep(30000);
+        Thread.sleep(5000);
+        game.overlays().dismissAllBannersIfPresent();
         stats.reportStats("START");
 
+        long sessionMinutes = resolveSessionDurationMinutes();
         try {
-//            runAutomatedGameplayLoop(game, Duration.ofHours(1));
-            runAutomatedGameplayLoop(game, Duration.ofMinutes(10));
+            runAutomatedGameplayLoop(game, Duration.ofMinutes(sessionMinutes));
         } finally {
-            stats.reportStats("KONIEC");
+            try {
+                stats.reportStats("KONIEC");
+            } catch (Exception e) {
+                System.err.println("Nie udało się zapisać statystyk końcowych: " + e.getMessage());
+            }
         }
+    }
+
+    private long resolveSessionDurationMinutes() {
+        String envMinutes = System.getenv("SESSION_DURATION_MINUTES");
+        if (envMinutes != null && !envMinutes.isBlank()) {
+            try {
+                long parsed = Long.parseLong(envMinutes.trim());
+                if (parsed > 0) return parsed;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 10;
     }
 
     @Step("Run automated gameplay loop for {duration}")
@@ -44,7 +61,7 @@ class CookieClickerTest extends BaseTest {
         while (System.currentTimeMillis() < endTime) {
             game.cookieArea().clickBigCookie();
             game.cookieArea().clickGoldenCookieIfPresent();
-            if (System.currentTimeMillis() - lastCheckTime >= 10_000) {
+            if (System.currentTimeMillis() - lastCheckTime >= 60_000) {
                 performPeriodicStoreAndPopupCheck(game);
                 lastCheckTime = System.currentTimeMillis();
             }
@@ -55,6 +72,7 @@ class CookieClickerTest extends BaseTest {
         game.overlays().closeNotificationsAndPopups();
         game.store().buyAllAvailableUpgrades();
         game.store().buyBestAvailableProducts();
+        game.cookieArea().cookieData();
     }
 
 }

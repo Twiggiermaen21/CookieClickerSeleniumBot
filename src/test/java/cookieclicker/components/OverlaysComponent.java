@@ -21,8 +21,12 @@ public class OverlaysComponent extends BaseComponent {
     }
 
     public void acceptInitialConsentIfPresent() {
+        acceptInitialConsentIfPresent(Duration.ofSeconds(3));
+    }
+
+    public void acceptInitialConsentIfPresent(Duration timeout) {
         try {
-            new WebDriverWait(driver, Duration.ofSeconds(3))
+            new WebDriverWait(driver, timeout)
                     .until(ExpectedConditions.elementToBeClickable(CONSENT_BTN))
                     .click();
         } catch (TimeoutException ignored) {
@@ -35,7 +39,13 @@ public class OverlaysComponent extends BaseComponent {
         clickIfVisible(GOOGLE_BUBBLE_CLOSE);
     }
 
+    public void dismissAllBannersIfPresent() {
+        clickIfVisible(CONSENT_BTN);
+        closeBottomCookieBanner();
+    }
+
     public void closeNotificationsAndPopups() {
+        dismissAllBannersIfPresent();
         if (driver.findElements(NOTES_ITEMS).size() >= 2) {
             clickIfVisible(CLOSE_NOTES_BTN);
         }
