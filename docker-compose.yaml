@@ -3,6 +3,8 @@ services:
     image: lscr.io/linuxserver/chromium:latest
     container_name: selenium-chrome
     shm_size: 1gb
+    devices:
+      - /dev/dri:/dev/dri
     ports:
       - "3000:3000" # Podgląd na żywo w przeglądarce (KasmVNC HTTP)
       - "3001:3001" # Podgląd na żywo w przeglądarce (KasmVNC HTTPS)

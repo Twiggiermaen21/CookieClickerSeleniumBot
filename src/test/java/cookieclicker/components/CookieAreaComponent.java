@@ -5,6 +5,7 @@ import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.util.List;
@@ -49,17 +50,30 @@ public class CookieAreaComponent extends BaseComponent {
     }
 
     public void clickBigCookie() {
+        clickBigCookieBurst(1);
+    }
+
+    public void clickBigCookieBurst(int count) {
+        if (count <= 0) return;
         try {
             if (bigCookieBtn == null) {
                 waitUntilReady();
             }
-            bigCookieBtn.click();
+            performBurstClick(count);
         } catch (StaleElementReferenceException e) {
             waitUntilReady();
-            bigCookieBtn.click();
+            performBurstClick(count);
         } catch (ElementClickInterceptedException ignored) {
             // Chwilowy overlay/popup zostanie zamknięty przy kolejnym sprawdzeniu okresowym
         }
+    }
+
+    private void performBurstClick(int count) {
+        Actions burst = new Actions(driver).moveToElement(bigCookieBtn);
+        for (int i = 0; i < count; i++) {
+            burst.click();
+        }
+        burst.perform();
     }
 
     public void clickGoldenCookieIfPresent() {

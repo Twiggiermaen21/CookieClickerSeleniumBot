@@ -55,15 +55,21 @@ class CookieClickerTest extends BaseTest {
 
     @Step("Run automated gameplay loop for {duration}")
     private void runAutomatedGameplayLoop(GamePage game, Duration duration) {
-        long lastCheckTime = System.currentTimeMillis();
+        long lastStoreCheckTime = System.currentTimeMillis();
+        long lastGoldenCheckTime = 0;
         long endTime = System.currentTimeMillis() + duration.toMillis();
 
         while (System.currentTimeMillis() < endTime) {
-            game.cookieArea().clickBigCookie();
-            game.cookieArea().clickGoldenCookieIfPresent();
-            if (System.currentTimeMillis() - lastCheckTime >= 60_000) {
+            game.cookieArea().clickBigCookieBurst(15);
+
+            long now = System.currentTimeMillis();
+            if (now - lastGoldenCheckTime >= 2_000) {
+                game.cookieArea().clickGoldenCookieIfPresent();
+                lastGoldenCheckTime = now;
+            }
+            if (now - lastStoreCheckTime >= 60_000) {
                 performPeriodicStoreAndPopupCheck(game);
-                lastCheckTime = System.currentTimeMillis();
+                lastStoreCheckTime = now;
             }
         }
     }
